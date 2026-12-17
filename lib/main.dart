@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'orari_api.dart';
+import 'posizione.dart';
 
 void main() {
   runApp(const MyApp());
@@ -41,9 +42,17 @@ class _PaginaOrariState extends State<PaginaOrari> {
 
   Future<void> _caricaOrari() async {
     try {
-      final orari = await scaricaOrari(44.98, 10.04); // Busseto, per ora
+      final posizione = await ottieniPosizione();
+      final orari = await scaricaOrari(
+        posizione.latitude,
+        posizione.longitude,
+      );
       setState(() {
         _orari = orari;
+      });
+    } on PosizioneException catch (e) {
+      setState(() {
+        _errore = e.messaggio;
       });
     } catch (e) {
       setState(() {
