@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'orari_api.dart';
 import 'posizione.dart';
+import 'package:geolocator/geolocator.dart';
+import 'pagina_moschee.dart';
 
 void main() {
   runApp(const MyApp());
@@ -32,6 +34,7 @@ class _PaginaOrariState extends State<PaginaOrari> {
   // Lo STATO della pagina: all'inizio è tutto vuoto (null)
   Map<String, String>? _orari;
   String? _errore;
+  Position? _posizione;
 
   // initState: viene eseguito UNA volta, quando la pagina nasce
   @override
@@ -47,8 +50,9 @@ class _PaginaOrariState extends State<PaginaOrari> {
         posizione.latitude,
         posizione.longitude,
       );
-      setState(() {
+            setState(() {
         _orari = orari;
+        _posizione = posizione;
       });
     } on PosizioneException catch (e) {
       setState(() {
@@ -67,6 +71,25 @@ class _PaginaOrariState extends State<PaginaOrari> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Centri e Orari'),
+                actions: [
+          IconButton(
+            icon: const Icon(Icons.mosque),
+            tooltip: 'Moschee vicine',
+            onPressed: _posizione == null
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaginaMoschee(
+                          lat: _posizione!.latitude,
+                          lon: _posizione!.longitude,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+        ],
       ),
       body: _costruisciContenuto(),
     );
