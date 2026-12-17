@@ -91,7 +91,12 @@ class _PaginaOrariState extends State<PaginaOrari> {
           ),
         ],
       ),
-      body: _costruisciContenuto(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: _costruisciContenuto(),
+        ),
+      ),
     );
   }
 

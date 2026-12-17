@@ -42,7 +42,12 @@ class _PaginaMoscheeState extends State<PaginaMoschee> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('Moschee vicine'),
       ),
-      body: _costruisciContenuto(),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: _costruisciContenuto(),
+        ),
+      ),
     );
   }
 
