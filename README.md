@@ -1,17 +1,62 @@
-# moschee_app
+# Centri e Orari – app Flutter
 
-A new Flutter project.
+App per trovare gli **orari delle preghiere** e i **luoghi di preghiera islamici vicini**, a partire dalla posizione dell'utente. Sviluppata in **Flutter** (Dart) e pensata per funzionare da un unico codice su web, Android e iOS.
 
-## Getting Started
+> Progetto personale in sviluppo attivo. La versione attuale gira nel browser (Chrome).
 
-This project is a starting point for a Flutter application.
+## Funzionalità
 
-A few resources to get you started if this is your first Flutter project:
+- **Orari delle preghiere di oggi** (Fajr, Alba, Dhuhr, Asr, Maghrib, Isha) calcolati sulla posizione attuale, tramite l'API REST di [Aladhan](https://aladhan.com/prayer-times-api).
+- **Posizione GPS** con richiesta del permesso all'utente e messaggi chiari se il permesso viene negato o la localizzazione è disattivata.
+- **Moschee e centri islamici vicini** (entro 100 km), ordinati per distanza, cercati su [OpenStreetMap](https://www.openstreetmap.org) tramite l'API Overpass.
+- **Gestione degli stati di ogni pagina**: caricamento, errore, lista vuota e dati.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Tecnologie
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| | |
+|---|---|
+| Linguaggio | Dart |
+| Framework | Flutter (Material) |
+| Pacchetti | `http` (chiamate REST), `geolocator` (posizione e distanze) |
+| API esterne | Aladhan (orari), OpenStreetMap Overpass (luoghi) |
+| Versionamento | Git / GitHub |
+
+## Struttura del codice
+
+Il codice che parla con i servizi esterni è separato da quello che disegna l'interfaccia:
+
+```
+lib/
+├── main.dart             app e pagina degli orari
+├── pagina_moschee.dart   pagina dei luoghi di preghiera vicini
+├── orari_api.dart        download degli orari dall'API Aladhan
+├── moschee_api.dart      modello Moschea e ricerca su OpenStreetMap
+└── posizione.dart        posizione GPS e gestione dei permessi
+```
+
+## Affidabilità
+
+- Le richieste di rete hanno un **tempo massimo** di attesa: l'utente non resta bloccato su una schermata di caricamento.
+- La ricerca dei luoghi prova **più server in sequenza** (fallback): se uno è sovraccarico o risponde con dati non validi, passa al successivo.
+- Le risposte vengono **validate**: un codice HTTP 200 non basta, il contenuto deve essere JSON valido.
+- Gli errori di posizione usano un'**eccezione dedicata** (`PosizioneException`), così l'utente vede il messaggio giusto per ogni problema.
+
+## Come avviarla
+
+Requisiti: [Flutter](https://docs.flutter.dev/get-started) e Google Chrome.
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+Al primo avvio il browser chiede il permesso di accedere alla posizione.
+
+## Limiti noti e prossimi passi
+
+- **Dati dei luoghi**: OpenStreetMap è compilato da volontari e in Italia molti centri islamici non sono ancora segnati; inoltre i server Overpass pubblici sono gratuiti e a volte sovraccarichi.
+  **Prossimo passo:** un piccolo **server in Go**, containerizzato con **Docker**, che interroga le **Google Places API** custodendo la chiave API lato server (mai nell'app).
+- Conto alla rovescia alla prossima preghiera.
+- Mappa dei luoghi vicini e pulsante "Apri in Maps".
+- Pubblicazione della versione web online.
+- Layout ottimizzato per schermi grandi.
