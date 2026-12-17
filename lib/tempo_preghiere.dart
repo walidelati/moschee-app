@@ -1,0 +1,24 @@
+/// Trasforma un orario "16:39" nella data-ora del [giorno] indicato.
+DateTime orarioDel(DateTime giorno, String hhmm) {
+  final parti = hhmm.split(':'); // "16:39" -> ["16", "39"]
+  return DateTime(
+    giorno.year,
+    giorno.month,
+    giorno.day,
+    int.parse(parti[0]),
+    int.parse(parti[1].substring(0, 2)),
+  );
+}
+
+/// Nome della prossima preghiera tra gli orari del [giorno],
+/// oppure null se sono già passate tutte.
+String? prossimaPreghiera(Map<String, String> orari, DateTime giorno) {
+  final adesso = DateTime.now();
+  for (final voce in orari.entries) {
+    if (voce.key == 'Alba') continue; // l'alba non è una preghiera
+    if (orarioDel(giorno, voce.value).isAfter(adesso)) {
+      return voce.key;
+    }
+  }
+  return null;
+}

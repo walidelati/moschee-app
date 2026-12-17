@@ -3,6 +3,7 @@ import 'orari_api.dart';
 import 'posizione.dart';
 import 'package:geolocator/geolocator.dart';
 import 'pagina_moschee.dart';
+import 'tempo_preghiere.dart';
 
 void main() {
   runApp(const MyApp());
@@ -35,6 +36,7 @@ class _PaginaOrariState extends State<PaginaOrari> {
   Map<String, String>? _orari;
   String? _errore;
   Position? _posizione;
+  DateTime? _giorno; // il giorno a cui si riferiscono gli orari mostrati
 
   // initState: viene eseguito UNA volta, quando la pagina nasce
   @override
@@ -46,12 +48,28 @@ class _PaginaOrariState extends State<PaginaOrari> {
   Future<void> _caricaOrari() async {
     try {
       final posizione = await ottieniPosizione();
-      final orari = await scaricaOrari(
+      final oggi = DateTime.now();
+
+      var giorno = oggi;
+      var orari = await scaricaOrari(
         posizione.latitude,
         posizione.longitude,
+        giorno: giorno,
       );
-            setState(() {
+
+      // Se le preghiere di oggi sono finite, prendo quelle di domani
+      if (prossimaPreghiera(orari, giorno) == null) {
+        giorno = oggi.add(const Duration(days: 1));
+        orari = await scaricaOrari(
+          posizione.latitude,
+          posizione.longitude,
+          giorno: giorno,
+        );
+      }
+
+      setState(() {
         _orari = orari;
+        _giorno = giorno;
         _posizione = posizione;
       });
     } on PosizioneException catch (e) {
@@ -133,9 +151,19 @@ class _PaginaOrariState extends State<PaginaOrari> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    // Situazione 3: orari arrivati
+    final prossima = prossimaPreghiera(_orari!, _giorno!);
+    final adesso = DateTime.now();
+    final eDomani = _giorno!.day != adesso.day;
+
     return ListView(
       children: [
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Text(
+            eDomani ? 'Orari di domani' : 'Orari di oggi',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
         for (final voce in _orari!.entries)
           ListTile(
             leading: const Icon(Icons.access_time),
@@ -144,6 +172,11 @@ class _PaginaOrariState extends State<PaginaOrari> {
               voce.value,
               style: Theme.of(context).textTheme.titleLarge,
             ),
+            // Le preghiere già passate appaiono più chiare
+            enabled: orarioDel(_giorno!, voce.value).isAfter(adesso),
+            // La prossima preghiera è evidenziata
+            selected: voce.key == prossima,
+            selectedTileColor: Theme.of(context).colorScheme.primaryContainer,
           ),
       ],
     );
