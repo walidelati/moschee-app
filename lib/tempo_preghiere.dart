@@ -22,3 +22,12 @@ String? prossimaPreghiera(Map<String, String> orari, DateTime giorno) {
   }
   return null;
 }
+
+/// Trasforma una durata in testo: "2 h 05 min 09 s".
+String formattaDurata(Duration d) {
+  final ore = d.inHours;
+  final minuti = (d.inMinutes % 60).toString().padLeft(2, '0');
+  final secondi = (d.inSeconds % 60).toString().padLeft(2, '0');
+  if (ore > 0) return '$ore h $minuti min $secondi s';
+  return '$minuti min $secondi s';
+}

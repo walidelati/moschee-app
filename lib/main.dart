@@ -4,6 +4,7 @@ import 'posizione.dart';
 import 'package:geolocator/geolocator.dart';
 import 'pagina_moschee.dart';
 import 'tempo_preghiere.dart';
+import 'dart:async';
 
 void main() {
   runApp(const MyApp());
@@ -37,12 +38,33 @@ class _PaginaOrariState extends State<PaginaOrari> {
   String? _errore;
   Position? _posizione;
   DateTime? _giorno; // il giorno a cui si riferiscono gli orari mostrati
+  Timer? _timer;
+  bool _staRicaricando = false;
 
   // initState: viene eseguito UNA volta, quando la pagina nasce
   @override
   void initState() {
     super.initState();
     _caricaOrari();
+    // Ogni secondo: ridisegno (per il conto alla rovescia) e controllo
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => _ogniSecondo());
+  }
+
+  // dispose: eseguito quando la pagina viene chiusa
+  @override
+  void dispose() {
+    _timer?.cancel(); // fermo il timer, altrimenti continuerebbe all'infinito
+    super.dispose();
+  }
+
+  void _ogniSecondo() {
+    if (_orari == null || _giorno == null) return;
+    // Se la preghiera attesa è arrivata, ricarico gli orari (una volta sola)
+    if (prossimaPreghiera(_orari!, _giorno!) == null && !_staRicaricando) {
+      _staRicaricando = true;
+      _caricaOrari().whenComplete(() => _staRicaricando = false);
+    }
+    setState(() {}); // ridisegno: il tempo che manca è cambiato
   }
 
   Future<void> _caricaOrari() async {
@@ -154,9 +176,33 @@ class _PaginaOrariState extends State<PaginaOrari> {
     final prossima = prossimaPreghiera(_orari!, _giorno!);
     final adesso = DateTime.now();
     final eDomani = _giorno!.day != adesso.day;
+    final mancano = prossima == null
+        ? Duration.zero
+        : orarioDel(_giorno!, _orari![prossima]!).difference(adesso);
 
     return ListView(
       children: [
+                if (prossima != null)
+          Card(
+            margin: const EdgeInsets.all(16),
+            color: Theme.of(context).colorScheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  const Text('Prossima preghiera'),
+                  Text(
+                    prossima,
+                    style: Theme.of(context).textTheme.headlineMedium,
+                  ),
+                  Text(
+                    'tra ${formattaDurata(mancano)}',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
+            ),
+          ),
         Padding(
           padding: const EdgeInsets.all(16),
           child: Text(
@@ -167,7 +213,12 @@ class _PaginaOrariState extends State<PaginaOrari> {
         for (final voce in _orari!.entries)
           ListTile(
             leading: const Icon(Icons.access_time),
-            title: Text(voce.key),
+            title: Text(
+              voce.key,
+              style: voce.key == prossima
+                  ? const TextStyle(fontWeight: FontWeight.bold)
+                  : null,
+            ),
             trailing: Text(
               voce.value,
               style: Theme.of(context).textTheme.titleLarge,
