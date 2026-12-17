@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'moschee_api.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class PaginaMoschee extends StatefulWidget {
   // La pagina riceve la posizione dalla pagina degli orari
@@ -35,6 +36,26 @@ class _PaginaMoscheeState extends State<PaginaMoschee> {
     }
   }
 
+    void _riprova() {
+    setState(() {
+      _errore = null; // togliendo l'errore, torna la rotellina
+    });
+    _caricaMoschee();
+  }
+
+    Future<void> _apriInMaps(Moschea m) async {
+    final url = Uri.parse(
+      'https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}',
+    );
+    final aperto = await launchUrl(url, mode: LaunchMode.externalApplication);
+
+    if (!aperto && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossibile aprire Maps')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -53,7 +74,20 @@ class _PaginaMoscheeState extends State<PaginaMoschee> {
 
   Widget _costruisciContenuto() {
     if (_errore != null) {
-      return Center(child: Text(_errore!));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_errore!, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _riprova,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Riprova'),
+            ),
+          ],
+        ),
+      );
     }
     if (_moschee == null) {
       return const Center(child: CircularProgressIndicator());
@@ -70,6 +104,8 @@ class _PaginaMoscheeState extends State<PaginaMoschee> {
             leading: const Icon(Icons.mosque),
             title: Text(m.nome ?? 'Luogo di preghiera (nome non registrato)'),
             subtitle: Text('${m.distanzaKm.toStringAsFixed(1)} km'),
+            trailing: const Icon(Icons.directions),
+            onTap: () => _apriInMaps(m),
           ),
       ],
     );

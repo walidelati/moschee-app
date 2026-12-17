@@ -65,6 +65,14 @@ class _PaginaOrariState extends State<PaginaOrari> {
     }
   }
 
+    void _riprova() {
+    setState(() {
+      _errore = null; // togliendo l'errore, torna la rotellina
+    });
+    _caricaOrari();
+  }
+
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -104,7 +112,20 @@ class _PaginaOrariState extends State<PaginaOrari> {
   Widget _costruisciContenuto() {
     // Situazione 2: errore
     if (_errore != null) {
-      return Center(child: Text(_errore!));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_errore!, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _riprova,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Riprova'),
+            ),
+          ],
+        ),
+      );
     }
 
     // Situazione 1: ancora in caricamento
