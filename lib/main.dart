@@ -5,6 +5,7 @@ import 'package:geolocator/geolocator.dart';
 import 'pagina_moschee.dart';
 import 'tempo_preghiere.dart';
 import 'dart:async';
+import 'pagina_qibla.dart';
 
 void main() {
   runApp(const MyApp());
@@ -139,6 +140,23 @@ class _PaginaOrariState extends State<PaginaOrari> {
                       context,
                       MaterialPageRoute(
                         builder: (context) => PaginaMoschee(
+                          lat: _posizione!.latitude,
+                          lon: _posizione!.longitude,
+                        ),
+                      ),
+                    );
+                  },
+          ),
+                    IconButton(
+            icon: const Icon(Icons.explore),
+            tooltip: 'Direzione della Qibla',
+            onPressed: _posizione == null
+                ? null
+                : () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => PaginaQibla(
                           lat: _posizione!.latitude,
                           lon: _posizione!.longitude,
                         ),
