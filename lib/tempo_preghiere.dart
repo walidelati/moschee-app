@@ -31,3 +31,15 @@ String formattaDurata(Duration d) {
   if (ore > 0) return '$ore h $minuti min $secondi s';
   return '$minuti min $secondi s';
 }
+
+const _giorni = [
+  'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica',
+];
+const _mesi = [
+  'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno',
+  'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre',
+];
+
+/// "venerdì 18 dicembre 2026"
+String dataItaliana(DateTime d) =>
+    '${_giorni[d.weekday - 1]} ${d.day} ${_mesi[d.month - 1]} ${d.year}';

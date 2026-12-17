@@ -38,6 +38,7 @@ class _PaginaOrariState extends State<PaginaOrari> {
   String? _errore;
   Position? _posizione;
   DateTime? _giorno; // il giorno a cui si riferiscono gli orari mostrati
+  String? _dataHijri;
   Timer? _timer;
   bool _staRicaricando = false;
 
@@ -73,16 +74,16 @@ class _PaginaOrariState extends State<PaginaOrari> {
       final oggi = DateTime.now();
 
       var giorno = oggi;
-      var orari = await scaricaOrari(
+      var risultato = await scaricaOrari(
         posizione.latitude,
         posizione.longitude,
         giorno: giorno,
       );
 
       // Se le preghiere di oggi sono finite, prendo quelle di domani
-      if (prossimaPreghiera(orari, giorno) == null) {
+      if (prossimaPreghiera(risultato.orari, giorno) == null) {
         giorno = oggi.add(const Duration(days: 1));
-        orari = await scaricaOrari(
+        risultato = await scaricaOrari(
           posizione.latitude,
           posizione.longitude,
           giorno: giorno,
@@ -90,7 +91,8 @@ class _PaginaOrariState extends State<PaginaOrari> {
       }
 
       setState(() {
-        _orari = orari;
+        _orari = risultato.orari;
+        _dataHijri = risultato.dataHijri;
         _giorno = giorno;
         _posizione = posizione;
       });
@@ -205,9 +207,18 @@ class _PaginaOrariState extends State<PaginaOrari> {
           ),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(
-            eDomani ? 'Orari di domani' : 'Orari di oggi',
-            style: Theme.of(context).textTheme.titleMedium,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                eDomani ? 'Orari di domani' : 'Orari di oggi',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              Text(
+                '${dataItaliana(_giorno!)} · $_dataHijri',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+            ],
           ),
         ),
         for (final voce in _orari!.entries)
